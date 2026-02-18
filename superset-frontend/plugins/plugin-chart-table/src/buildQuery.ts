@@ -54,6 +54,14 @@ export function getQueryMode(formData: TableChartFormData) {
   return hasRawColumns ? QueryMode.Raw : QueryMode.Aggregate;
 }
 
+const buildFuzzySearchValue = (searchText: string) => {
+  const normalized = searchText.trim().replace(/\s+/g, '');
+  if (!normalized) {
+    return '';
+  }
+  return `%${normalized.split('').join('%')}%`;
+};
+
 const buildQuery: BuildQuery<TableChartFormData> = (
   formData: TableChartFormData,
   options,
@@ -275,17 +283,21 @@ const buildQuery: BuildQuery<TableChartFormData> = (
     if (formData.server_pagination) {
       // Add search filter if search text exists
       if (ownState.searchText && ownState?.searchColumn) {
-        queryObject = {
-          ...queryObject,
-          filters: [
-            ...(queryObject.filters || []),
-            {
-              col: ownState?.searchColumn,
-              op: 'ILIKE',
-              val: `${ownState.searchText}%`,
-            },
-          ],
-        };
+        const fuzzySearchValue = buildFuzzySearchValue(ownState.searchText);
+
+        if (fuzzySearchValue) {
+          queryObject = {
+            ...queryObject,
+            filters: [
+              ...(queryObject.filters || []),
+              {
+                col: ownState?.searchColumn,
+                op: 'ILIKE',
+                val: fuzzySearchValue,
+              },
+            ],
+          };
+        }
       }
     }
 

@@ -18,6 +18,7 @@
  */
 import {
   CSSProperties,
+  ReactNode,
   useCallback,
   useLayoutEffect,
   useMemo,
@@ -302,6 +303,34 @@ function SelectPageSize({
 
 const getNoResultsMessage = (filter: string) =>
   filter ? t('No matching records found') : t('No records found');
+
+const highlightFuzzySubsequence = (
+  text: string,
+  query: string,
+): ReactNode => {
+  const normalizedQuery = query.trim().replace(/\s+/g, '').toLowerCase();
+  if (!normalizedQuery) {
+    return text;
+  }
+
+  const highlighted: ReactNode[] = [];
+  let queryIndex = 0;
+
+  for (let i = 0; i < text.length; i += 1) {
+    const currentChar = text[i];
+    if (
+      queryIndex < normalizedQuery.length &&
+      currentChar.toLowerCase() === normalizedQuery[queryIndex]
+    ) {
+      highlighted.push(<mark key={`${currentChar}-${i}`}>{currentChar}</mark>);
+      queryIndex += 1;
+    } else {
+      highlighted.push(currentChar);
+    }
+  }
+
+  return queryIndex > 0 ? highlighted : text;
+};
 
 export default function TableChart<D extends DataRecord = DataRecord>(
   props: TableChartTransformedProps<D> & {
@@ -1076,6 +1105,18 @@ export default function TableChart<D extends DataRecord = DataRecord>(
             // eslint-disable-next-line react/no-danger
             return <StyledCell {...cellProps} dangerouslySetInnerHTML={html} />;
           }
+
+          const shouldHighlight =
+            serverPagination &&
+            !!serverPaginationData?.searchText?.trim() &&
+            serverPaginationData?.searchColumn === key;
+          const renderedText = shouldHighlight
+            ? highlightFuzzySubsequence(
+                String(text),
+                serverPaginationData?.searchText || '',
+              )
+            : text;
+
           // If cellProps renders textContent already, then we don't have to
           // render `Cell`. This saves some time for large tables.
           return (
@@ -1099,12 +1140,12 @@ export default function TableChart<D extends DataRecord = DataRecord>(
                   style={columnWidth ? { width: columnWidth } : undefined}
                 >
                   {arrow && <span css={arrowStyles}>{arrow}</span>}
-                  {text}
+                  {renderedText}
                 </div>
               ) : (
                 <>
                   {arrow && <span css={arrowStyles}>{arrow}</span>}
-                  {text}
+                  {renderedText}
                 </>
               )}
             </StyledCell>

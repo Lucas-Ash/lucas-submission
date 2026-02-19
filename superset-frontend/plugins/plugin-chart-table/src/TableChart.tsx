@@ -308,14 +308,19 @@ const highlightFuzzySubsequence = (
   text: string,
   query: string,
 ): ReactNode => {
+  // Normalize the filter text so matching ignores spaces and case.
   const normalizedQuery = query.trim().replace(/\s+/g, '').toLowerCase();
   if (!normalizedQuery) {
+    // Preserve plain text rendering when there is no query.
     return text;
   }
 
+  // Build a mixed sequence of plain text and highlighted letters.
   const highlighted: ReactNode[] = [];
+  // Track the next query character expected in the subsequence.
   let queryIndex = 0;
 
+  // Highlight characters that match query characters in order.
   for (let i = 0; i < text.length; i += 1) {
     const currentChar = text[i];
     if (
@@ -329,6 +334,7 @@ const highlightFuzzySubsequence = (
     }
   }
 
+  // Return original text when nothing matched to avoid unnecessary markup.
   return queryIndex > 0 ? highlighted : text;
 };
 
@@ -1106,10 +1112,12 @@ export default function TableChart<D extends DataRecord = DataRecord>(
             return <StyledCell {...cellProps} dangerouslySetInnerHTML={html} />;
           }
 
+          // Apply highlight only when server-side search is active for this column.
           const shouldHighlight =
             serverPagination &&
             !!serverPaginationData?.searchText?.trim() &&
             serverPaginationData?.searchColumn === key;
+          // Render matched characters with <mark> while preserving original text otherwise.
           const renderedText = shouldHighlight
             ? highlightFuzzySubsequence(
                 String(text),

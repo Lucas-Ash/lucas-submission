@@ -266,11 +266,15 @@ const buildQuery: BuildQuery<TableChartFormData> = (
       ...moreProps,
     };
 
+    // For non-server-pagination paths, derive a default searchable column from
+    // the visible columns (raw mode) or groupby columns (aggregate mode).
     const searchColumn = ensureIsArray(
       queryMode === QueryMode.Raw ? formData.all_columns : formData.groupby,
     ).find(isPhysicalColumn);
+    // Normalize user input into a wildcard pattern
     const searchValue = buildFuzzySearchValue(searchFilter || '');
     if (searchColumn && searchValue) {
+      // Append the search condition to any existing filters
       queryObject = {
         ...queryObject,
         filters: [

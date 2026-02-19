@@ -16,7 +16,7 @@
     "@babel/preset-env": "^7.29.0",
     "@babel/preset-react": "^7.28.5",
     "@babel/preset-typescript": "^7.28.5",
-    "typescript": "^5.0.0",
+    "typescript": "^5.9.3",
     "@emotion/styled": "^11.14.1",
     "@types/lodash": "^4.17.23",
     "@testing-library/dom": "^8.20.1",

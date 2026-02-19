@@ -57,6 +57,7 @@ export type TableChartFormData = QueryFormData & {
   color_pn?: boolean;
   include_time?: boolean;
   include_search?: boolean;
+  search_filter?: string;
   query_mode?: QueryMode;
   page_length?: string | number | null; // null means auto-paginate
   metrics?: QueryFormMetric[] | null;

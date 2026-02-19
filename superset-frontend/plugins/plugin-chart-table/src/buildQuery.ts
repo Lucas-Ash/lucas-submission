@@ -70,6 +70,7 @@ const buildQuery: BuildQuery<TableChartFormData> = (
     percent_metrics: percentMetrics,
     order_desc: orderDesc = false,
     extra_form_data,
+    search_filter: searchFilter,
   } = formData;
   const queryMode = getQueryMode(formData);
   const sortByMetric = ensureIsArray(formData.timeseries_limit_metric)[0];
@@ -264,6 +265,24 @@ const buildQuery: BuildQuery<TableChartFormData> = (
       time_offsets: timeOffsets,
       ...moreProps,
     };
+
+    const searchColumn = ensureIsArray(
+      queryMode === QueryMode.Raw ? formData.all_columns : formData.groupby,
+    ).find(isPhysicalColumn);
+    const searchValue = buildFuzzySearchValue(searchFilter || '');
+    if (searchColumn && searchValue) {
+      queryObject = {
+        ...queryObject,
+        filters: [
+          ...(queryObject.filters || []),
+          {
+            col: searchColumn,
+            op: 'ILIKE',
+            val: searchValue,
+          },
+        ],
+      };
+    }
 
     if (
       formData.server_pagination &&

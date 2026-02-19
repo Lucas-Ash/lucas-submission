@@ -457,6 +457,19 @@ const config: ControlPanelConfig = {
             config: percentMetricCalculationControl,
           },
         ],
+        [
+          {
+            name: 'search_filter',
+            config: {
+              type: 'TextControl',
+              label: t('Search value'),
+              default: '',
+              description: t(
+                'Filter data by the first selected Group by/Columns field.',
+              ),
+            },
+          },
+        ],
 
         [
           {
